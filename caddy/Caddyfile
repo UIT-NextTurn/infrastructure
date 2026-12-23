@@ -37,7 +37,6 @@
 # ------------------------------------------------------------------------------
 {$NEXTTURN_DOMAIN:localhost} {
     import security_headers
-    import compression
 
     # --------------------------------------------------------------------------
     # 1. Keycloak Authentication & IAM Server
@@ -50,6 +49,7 @@
         path /auth*
     }
     handle @keycloak_paths {
+        import compression
         reverse_proxy {$KEYCLOAK_UPSTREAM:nextturn-keycloak:8080} {
             header_up Host {host}
             header_up X-Real-IP {remote_host}
@@ -60,7 +60,27 @@
     }
 
     # --------------------------------------------------------------------------
-    # 2. NextTurn Spring Boot Backend REST APIs & Server-Sent Events (SSE)
+    # 2a. NextTurn Server-Sent Events (SSE) — unbuffered & excluded from compression
+    # --------------------------------------------------------------------------
+    @sse_paths {
+        path /api/v1/public/queue/display/stream
+        path /api/v1/public/tickets/*/stream
+        path /api/v1/dashboard/overview/stream
+        path /api/v1/central/dashboard/overview/stream
+    }
+    handle @sse_paths {
+        reverse_proxy {$BACKEND_UPSTREAM:nextturn-backend:8080} {
+            flush_interval -1
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+            header_down X-Accel-Buffering no
+        }
+    }
+
+    # --------------------------------------------------------------------------
+    # 2b. NextTurn Spring Boot Backend REST APIs
     # --------------------------------------------------------------------------
     @backend_paths {
         path /api/*
@@ -69,6 +89,7 @@
         path /v3/api-docs/*
     }
     handle @backend_paths {
+        import compression
         reverse_proxy {$BACKEND_UPSTREAM:nextturn-backend:8080} {
             header_up Host {host}
             header_up X-Real-IP {remote_host}
@@ -81,6 +102,7 @@
     # 3. NextTurn Frontend Web Client (NextJS)
     # --------------------------------------------------------------------------
     handle {
+        import compression
         reverse_proxy nextturn-frontend:3000 {
             header_up Host {host}
             header_up X-Real-IP {remote_host}
