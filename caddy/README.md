@@ -15,6 +15,7 @@ In NextTurn, Caddy serves as the **Unified Ingress Gateway**, consolidating traf
 caddy/
 ├── docker-compose.yml       # Caddy container, volume & network definitions
 ├── Caddyfile                # Ingress routing rules, security headers & upstream proxies
+├── test-security-headers.sh # Regression check for CSP and X-Frame-Options headers
 ├── .env.example             # Template for Caddy ports, domain, and upstream endpoints
 ├── .env                     # Local active configuration (ignored by Git)
 └── README.md                # Operational guide & deployment cheatsheet
@@ -38,7 +39,8 @@ caddy/
 - **Modern Compression**: Automatically applies `zstd` and `gzip` compression to all eligible text and JSON payloads.
 - **Security Hardening**:
   - Injects `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: strict-origin-when-cross-origin`.
-  - Configures `Content-Security-Policy: frame-ancestors *;` to permit embedding the NextTurn booking widget across third-party portals.
+  - Defaults `Content-Security-Policy` to `frame-ancestors 'self';` (using Caddy's `?` default prefix) so upstream CSP headers are preserved, deferring per-tenant widget framing allowlists to the Next.js frontend and keeping Keycloak's CSP intact.
+  - Defaults `X-Frame-Options: SAMEORIGIN` on non-widget routes (excluding `/*/widget`, `/*/widget/*`, and `/*/appointments/*`) for legacy browser clickjacking defense without blocking authorized third-party widget embeds.
   - Strips the `Server` header to prevent server software fingerprinting.
 - **Host Resolution**:
   - Configured with `extra_hosts` (`host.docker.internal` / `host.containers.internal`) to allow seamless proxying to host-running backend servers during development.

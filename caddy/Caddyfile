@@ -19,12 +19,19 @@
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
         X-Content-Type-Options "nosniff"
         Referrer-Policy "strict-origin-when-cross-origin"
-        
-        # Cho phép nhúng Widget từ bên thứ ba
-        # Cho phép mọi trang web nhúng widget NextTurn qua iframe
-        Content-Security-Policy "frame-ancestors *;"
-        
+
+        # Default to same-origin framing while preserving upstream CSP headers
+        # (e.g. per-tenant widget frame-ancestors from Next.js and Keycloak CSP)
+        ?Content-Security-Policy "frame-ancestors 'self';"
+
         -Server
+    }
+
+    @non_widget_routes {
+        not path /*/widget /*/widget/* /*/appointments/*
+    }
+    header @non_widget_routes {
+        ?X-Frame-Options "SAMEORIGIN"
     }
 }
 
