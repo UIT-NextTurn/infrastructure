@@ -71,6 +71,49 @@
     "profile",
     "email"
   ],
+  "authenticationFlows": [
+    {
+      "alias": "nextturn-org-first-broker-login",
+      "description": "Tenant organization first broker login flow that prevents automatic silent account linking by email across tenants or platform admins",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "nextturn-org-review-profile-config",
+          "authenticator": "idp-review-profile",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorConfig": "nextturn-org-create-unique-user-config",
+          "authenticator": "idp-create-user-if-unique",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "nextturn-org-review-profile-config",
+      "config": {
+        "update.profile.on.first.login": "missing"
+      }
+    },
+    {
+      "alias": "nextturn-org-create-unique-user-config",
+      "config": {
+        "require.password.update.after.registration": "false"
+      }
+    }
+  ],
   "components": {
     "org.keycloak.userprofile.UserProfileProvider": [
       {
