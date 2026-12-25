@@ -62,7 +62,7 @@ infrastructure/
 ├── mysql/                       # 🐬 Relational Database (MySQL 8.4 LTS)
 │   ├── docker-compose.yml       # MySQL container, volume & network definitions
 │   ├── initdb/
-│   │   └── 01-init-schemas.sql  # Automated schema & user provisioning (nextturn_db, keycloak_iam)
+│   │   └── 01-init-schemas.sh   # Env-driven schema & user provisioning (nextturn_master, keycloak_iam)
 │   ├── .env.example             # Template for passwords and ports
 │   ├── .env                     # Local active secrets (ignored by Git)
 │   └── README.md                # MySQL operational guide
@@ -181,7 +181,7 @@ docker compose logs -f keycloak
 # 2. Valkey In-Memory Cache
 cd ../valkey
 docker compose up -d
-docker exec -it nextturn-valkey valkey-cli -a valkey_dev_secret ping
+docker exec -it nextturn-valkey valkey-cli ping
 
 # 3. Caddy Reverse Proxy
 cd ../caddy

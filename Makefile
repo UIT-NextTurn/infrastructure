@@ -145,12 +145,12 @@ logs-mysql:
 
 .PHONY: cli-mysql
 cli-mysql:
-	$(CONTAINER_ENGINE) exec -it nextturn-mysql mysql -uroot -proot
+	$(CONTAINER_ENGINE) exec -it nextturn-mysql mysql -u root -p
 
 .PHONY: seed-mysql
 seed-mysql:
 	@echo "Seeding central master database..."
-	$(CONTAINER_ENGINE) exec -i nextturn-mysql mysql -unextturn -pnextturn_dev_secret nextturn_master < mysql/seed/01_seed_central_tenants.sql
+	$(CONTAINER_ENGINE) exec -i nextturn-mysql mysql -u nextturn -p nextturn_master < mysql/seed/01_seed_central_tenants.sql
 	@echo "Central master database seeded successfully."
 
 # ------------------------------------------------------------------------------

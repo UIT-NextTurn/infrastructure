@@ -8,12 +8,15 @@ This directory contains the Podman Compose stack for **Keycloak** (OIDC / OAuth 
 
 ```text
 keycloak/
-├── docker-compose.yml       # Keycloak service orchestration (connects to MySQL HeatWave)
-├── .env.example             # Template for environment secrets
+├── docker-compose.yml       # Keycloak production start orchestration
+├── docker-compose.dev.yml   # Optional local dev override (start-dev)
+├── .env.example             # Template for environment secrets (placeholders only)
 ├── .env                     # Local active secrets (ignored by Git)
 ├── README.md                # Documentation and operational cheatsheet
-└── realm-imports/
-    └── realm-nextturn.json  # Starter realm with NextTurn 4-tier roles & OIDC clients
+├── realm-imports/
+│   └── realm-nextturn.json  # Starter realm with NextTurn 4-tier roles & OIDC client (no seeded users)
+└── scripts/
+    └── seed-dev-users.sh    # Manual dev-only script for seeding local demo accounts (never mounted)
 ```
 
 ---
@@ -65,12 +68,23 @@ Key variables in `.env`:
 - `KEYCLOAK_DB_PASSWORD`: Your database password.
 
 ### 3. Start Keycloak Stack
+Production mode (`start --import-realm`):
 ```bash
 podman compose up -d
 ```
 Or via Makefile from the `infrastructure/` root:
 ```bash
 make up-keycloak
+```
+
+For local development with `start-dev`:
+```bash
+podman compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+```
+
+Optional — seed local demo accounts (local development ONLY; never run in staging/production):
+```bash
+KEYCLOAK_ADMIN_PASSWORD='<admin-password>' DEV_USER_PASSWORD='<temp-dev-password>' ./scripts/seed-dev-users.sh
 ```
 
 ### 4. Check Logs
@@ -91,7 +105,7 @@ podman compose down
 
 | Service | Host URL | Description |
 | :--- | :--- | :--- |
-| **Keycloak Admin Console** | [http://localhost:8180/admin](http://localhost:8180/admin) | Login with admin credentials from `.env` (`admin`/`admin`) |
+| **Keycloak Admin Console** | [http://localhost:8180/admin](http://localhost:8180/admin) | Login with bootstrap admin credentials from `.env` |
 | **NextTurn Realm Discovery (OIDC)** | `http://localhost:8180/realms/nextturn/.well-known/openid-configuration` | OpenID Connect metadata for Spring Boot / Frontend |
 | **Health Check Probe** | [http://localhost:8180/health/ready](http://localhost:8180/health/ready) | Quarkus readiness probe |
 | **Database Backend** | MySQL HeatWave (schema: `keycloak_iam`) | Managed cloud database |

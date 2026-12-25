@@ -14,7 +14,7 @@ In NextTurn, this MySQL service operates on the shared Podman bridge network `ne
 mysql/
 ├── docker-compose.yml       # MySQL container, volume & network definitions
 ├── initdb/
-│   └── 01-init-schemas.sql  # Automated provisioning script for schemas and user privileges
+│   └── 01-init-schemas.sh   # Env-driven provisioning script for schemas and user privileges
 ├── .env.example             # Template for MySQL passwords and ports
 ├── .env                     # Local active secrets (ignored by Git)
 └── README.md                # Operational cheatsheet & connection guides
@@ -41,9 +41,9 @@ The MySQL container binds to host port **`3306`**:
 | :--- | :--- |
 | **Host** | `localhost` *(or `127.0.0.1`)* |
 | **Port** | `3306` |
-| **Root User** | `root` / `root` |
-| **Backend User** | `nextturn` / `nextturn_dev_secret` (database: `nextturn_db`) |
-| **Keycloak User** | `keycloak` / `keycloak_dev_secret` (database: `keycloak_iam`) |
+| **Root User** | `root` / *(from `.env`: `MYSQL_ROOT_PASSWORD`)* |
+| **Backend User** | `nextturn` / *(from `.env`: `MYSQL_PASSWORD`)* (database: `nextturn_db`) |
+| **Keycloak User** | `keycloak` / *(from `.env`: `KEYCLOAK_DB_PASSWORD`)* (database: `keycloak_iam`) |
 
 ---
 
@@ -67,7 +67,7 @@ make up-mysql
 ### 3. Open Interactive MySQL Shell
 ```bash
 make cli-mysql
-# or: podman exec -it nextturn-mysql mysql -uroot -proot
+# or: podman exec -it nextturn-mysql mysql -u root -p
 ```
 
 ### 4. Verify Schemas & Users

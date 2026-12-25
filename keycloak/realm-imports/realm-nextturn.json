@@ -88,12 +88,12 @@
     {
       "clientId": "nextturn-backend",
       "name": "NextTurn Backend Resource Server",
-      "description": "Confidential client handling Direct Access Grants, token verification, and Admin REST API orchestration",
+      "description": "Confidential client handling Authorization Code flow, token verification, and Admin REST API orchestration",
       "enabled": true,
       "publicClient": false,
       "bearerOnly": false,
       "standardFlowEnabled": true,
-      "directAccessGrantsEnabled": true,
+      "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
       "clientAuthenticatorType": "client-secret",
       "secret": "${KEYCLOAK_CLIENT_SECRET}",
@@ -134,131 +134,6 @@
           }
         }
       ]
-    }
-  ],
-  "users": [
-    {
-      "username": "superadmin",
-      "email": "phanhuynhhung0707@gmail.com",
-      "enabled": true,
-      "emailVerified": true,
-      "firstName": "Phan",
-      "lastName": "Hung",
-      "credentials": [
-        {
-          "type": "password",
-          "value": "Nextturn123!@#",
-          "temporary": false
-        }
-      ],
-      "clientRoles": {
-        "nextturn-backend": [
-          "SUPERADMIN"
-        ]
-      },
-      "realmRoles": [
-        "ROLE_SUPERADMIN"
-      ]
-    },
-    {
-      "username": "admin-shop-b",
-      "email": "admin@shop-b.com",
-      "enabled": true,
-      "emailVerified": true,
-      "firstName": "Admin",
-      "lastName": "Shop B",
-      "attributes": {
-        "tenant_code": [
-          "shop-b"
-        ]
-      },
-      "credentials": [
-        {
-          "type": "password",
-          "value": "Nextturn123!@#",
-          "temporary": false
-        }
-      ],
-      "clientRoles": {
-        "nextturn-backend": [
-          "TENANT_ADMIN"
-        ]
-      }
-    },
-    {
-      "username": "admin-spa-a",
-      "email": "admin@spa-a.com",
-      "enabled": true,
-      "emailVerified": true,
-      "firstName": "Admin",
-      "lastName": "Spa A",
-      "attributes": {
-        "tenant_code": [
-          "spa-a"
-        ]
-      },
-      "credentials": [
-        {
-          "type": "password",
-          "value": "Nextturn123!@#",
-          "temporary": false
-        }
-      ],
-      "clientRoles": {
-        "nextturn-backend": [
-          "TENANT_ADMIN"
-        ]
-      }
-    },
-    {
-      "username": "counter-shop-b",
-      "email": "counter@shop-b.com",
-      "enabled": true,
-      "emailVerified": true,
-      "firstName": "Counter",
-      "lastName": "Shop B",
-      "attributes": {
-        "tenant_code": [
-          "shop-b"
-        ]
-      },
-      "credentials": [
-        {
-          "type": "password",
-          "value": "Nextturn123!@#",
-          "temporary": false
-        }
-      ],
-      "clientRoles": {
-        "nextturn-backend": [
-          "COUNTER_STAFF"
-        ]
-      }
-    },
-    {
-      "username": "counter-spa-a",
-      "email": "counter@spa-a.com",
-      "enabled": true,
-      "emailVerified": true,
-      "firstName": "Counter",
-      "lastName": "Spa A",
-      "attributes": {
-        "tenant_code": [
-          "spa-a"
-        ]
-      },
-      "credentials": [
-        {
-          "type": "password",
-          "value": "Nextturn123!@#",
-          "temporary": false
-        }
-      ],
-      "clientRoles": {
-        "nextturn-backend": [
-          "COUNTER_STAFF"
-        ]
-      }
     }
   ]
 }

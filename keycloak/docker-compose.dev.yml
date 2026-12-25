@@ -1,0 +1,14 @@
+# ==============================================================================
+# NextTurn Keycloak - Local Development Override (NOT used in production)
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# ==============================================================================
+
+services:
+  keycloak:
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
