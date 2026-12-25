@@ -3,8 +3,8 @@
 This directory contains the Podman Compose stack for **Caddy** (an enterprise-grade HTTP/2 & HTTP/3 reverse proxy and TLS termination gateway).
 
 In NextTurn, Caddy serves as the **Unified Ingress Gateway**, consolidating traffic over the shared Podman network `nextturn-network` and routing incoming requests to:
-1. **Keycloak Authentication & IAM Server** (`/realms/*`, `/admin/*`, `/resources/*`, `/js/*`, `/auth*`)
-2. **NextTurn Spring Boot Backend REST APIs & Real-time SSE** (`/api/*`, `/actuator/*`, `/swagger-ui/*`, `/v3/api-docs/*`)
+1. **Keycloak Authentication & IAM Server** (`/realms/*`, `/resources/*`, `/js/*`, `/auth*` — `/admin*` is excluded from public ingress)
+2. **NextTurn Spring Boot Backend REST APIs & Real-time SSE** (`/api/*` — actuator and API docs are excluded from public ingress)
 3. **NextTurn Frontend Web Client** (`/*` default fallback to Next.js on port 3000)
 
 ---
@@ -26,8 +26,8 @@ caddy/
 
 | Path Pattern | Handler | Target Upstream | Description |
 | :--- | :--- | :--- | :--- |
-| `/admin*`, `/realms*`, `/resources*`, `/js*`, `/auth*` | Reverse Proxy | `{$KEYCLOAK_UPSTREAM:nextturn-keycloak:8080}` | Keycloak Identity & Access Management |
-| `/api/*`, `/actuator/*`, `/swagger-ui/*`, `/v3/api-docs/*` | Reverse Proxy | `{$BACKEND_UPSTREAM:nextturn-backend:8080}` | Spring Boot REST APIs, OpenAPI docs & SSE events |
+| `/realms*`, `/resources*`, `/js*`, `/auth*` | Reverse Proxy | `{$KEYCLOAK_UPSTREAM:nextturn-keycloak:8080}` | Keycloak Identity & Access Management (OIDC public endpoints only) |
+| `/api/*` | Reverse Proxy | `{$BACKEND_UPSTREAM:nextturn-backend:8080}` | Spring Boot REST APIs & SSE events |
 | `/*` (default fallback) | Reverse Proxy | `nextturn-frontend:3000` | NextTurn Frontend Web Application (Next.js) |
 
 ---

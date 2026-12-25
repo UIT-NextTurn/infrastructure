@@ -40,9 +40,11 @@
 
     # --------------------------------------------------------------------------
     # 1. Keycloak Authentication & IAM Server
+    # Note: Keycloak Admin Console (/admin*) is intentionally excluded from
+    # public ingress and must be accessed via loopback port-forward, VPN, or
+    # a separate private-network virtual host.
     # --------------------------------------------------------------------------
     @keycloak_paths {
-        path /admin*
         path /realms*
         path /resources*
         path /js*
@@ -84,9 +86,6 @@
     # --------------------------------------------------------------------------
     @backend_paths {
         path /api/*
-        path /actuator/*
-        path /swagger-ui/*
-        path /v3/api-docs/*
     }
     handle @backend_paths {
         import compression

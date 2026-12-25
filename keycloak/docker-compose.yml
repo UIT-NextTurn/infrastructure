@@ -16,7 +16,7 @@ services:
     image: quay.io/keycloak/keycloak:${KEYCLOAK_IMAGE_TAG:-26.8.1}
     restart: unless-stopped
     command:
-      - start-dev
+      - start
       - --import-realm
     env_file:
       - .env
@@ -39,8 +39,9 @@ services:
 
       # HTTP and Network configuration
       KC_HTTP_ENABLED: "true"
-      KC_HOSTNAME_STRICT: "false"
-      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME}
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME_STRICT: "true"
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME:-localhost}
       KC_HOSTNAME_PORT: ${KEYCLOAK_PORT}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "false"
 
@@ -55,10 +56,11 @@ services:
       # Mount custom Keycloak themes for dynamic tenant & platform branding
       - ./themes:/opt/keycloak/themes:ro,z
     ports:
-      # Port 8180 on host avoids conflict with Spring Boot backend (server.port: 8080)
-      - "${KEYCLOAK_PORT:-8180}:8080"
-      - "${KEYCLOAK_HTTPS_PORT:-8443}:8443"
-      - "${KEYCLOAK_MANAGEMENT_PORT:-9000}:9000"
+      # Bind host ports to loopback so Keycloak and its management port are not exposed on public host interfaces.
+      # Containers on nextturn-network reach Keycloak internally via nextturn-keycloak:8080.
+      - "127.0.0.1:${KEYCLOAK_PORT:-8180}:8080"
+      - "127.0.0.1:${KEYCLOAK_HTTPS_PORT:-8443}:8443"
+      - "127.0.0.1:${KEYCLOAK_MANAGEMENT_PORT:-9000}:9000"
     networks:
       - nextturn-network
     healthcheck:
