@@ -62,9 +62,10 @@ Key variables in `.env`:
 - `NEXTTURN_DOMAIN`: Domain name (default: `localhost`).
 - `CADDY_HTTP_PORT`: Host HTTP port (default: `80`).
 - `CADDY_HTTPS_PORT`: Host HTTPS port (default: `443`).
-- `CADDY_ADMIN_PORT`: Admin API port (default: `2019`).
 - `KEYCLOAK_UPSTREAM`: Address of Keycloak container (default: `nextturn-keycloak:8080`).
 - `BACKEND_UPSTREAM`: Address of Spring Boot backend (default: `host.containers.internal:8080`).
+
+> **Note:** The Caddy Admin API (`localhost:2019`) is bound exclusively to container loopback and is not published to the host. Internal healthchecks and `make reload-caddy` execute inside `nextturn-caddy`.
 
 ---
 

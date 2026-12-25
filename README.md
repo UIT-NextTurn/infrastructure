@@ -15,7 +15,7 @@ flowchart TD
     end
 
     subgraph IngressLayer["Unified Ingress Gateway (Caddy)"]
-        Caddy["Caddy Reverse Proxy<br/>(:80, :443, :2019)<br/>nextturn-caddy"]
+        Caddy["Caddy Reverse Proxy<br/>(:80, :443)<br/>nextturn-caddy"]
     end
 
     subgraph DockerNetwork["Shared Bridge Network: nextturn-network"]
@@ -129,7 +129,7 @@ All host ports are intentionally offset to avoid collisions with standard local 
 | :--- | :--- | :--- | :--- | :--- |
 | **MySQL** | `nextturn-mysql` | **`3306`** | `3306` | Relational DB (`nextturn_db`, `keycloak_iam`) |
 | **Caddy** | `nextturn-caddy` | **`80`**, **`443`** | `80`, `443` | Unified Ingress / SSL Gateway & Frontend Host |
-| **Caddy Admin** | `nextturn-caddy` | **`2019`** | `2019` | Metrics & Dynamic Config API |
+| **Caddy Admin** | `nextturn-caddy` | *Internal only* | `2019` | Metrics & Dynamic Config API (container loopback only, not published to host) |
 | **Keycloak** | `nextturn-keycloak` | **`8180`** | `8080` | IAM Server (Offset from Spring Boot `8080`) |
 | **Valkey** | `nextturn-valkey` | **`6379`** | `6379` | High-speed cache & queue ticket datastore |
 
