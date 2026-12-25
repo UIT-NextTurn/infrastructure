@@ -83,8 +83,9 @@ infrastructure/
 │   └── README.md                # Keycloak operational guide
 │
 └── valkey/                      # ⚡ High-Performance Cache & Real-Time Queue Store
-    ├── docker-compose.yml       # Valkey container and persistent storage definitions
-    ├── .env.example             # Template for Valkey port & password
+    ├── docker-compose.yml       # Valkey container and persistent storage definitions (internal network only)
+    ├── docker-compose.override.yml # Optional local dev override (127.0.0.1 loopback binding)
+    ├── .env.example             # Template for Valkey port & required password
     ├── .env                     # Local active secrets (ignored by Git)
     └── README.md                # Valkey operational guide
 ```
@@ -131,7 +132,7 @@ All host ports are intentionally offset to avoid collisions with standard local 
 | **Caddy** | `nextturn-caddy` | **`80`**, **`443`** | `80`, `443` | Unified Ingress / SSL Gateway & Frontend Host |
 | **Caddy Admin** | `nextturn-caddy` | **`2019`** | `2019` | Metrics & Dynamic Config API |
 | **Keycloak** | `nextturn-keycloak` | **`8180`** | `8080` | IAM Server (Offset from Spring Boot `8080`) |
-| **Valkey** | `nextturn-valkey` | **`6379`** | `6379` | High-speed cache & queue ticket datastore |
+| **Valkey** | `nextturn-valkey` | **Internal only** (`127.0.0.1:6379` via override) | `6379` | High-speed cache & queue ticket datastore (auth required) |
 
 ---
 
@@ -181,7 +182,7 @@ docker compose logs -f keycloak
 # 2. Valkey In-Memory Cache
 cd ../valkey
 docker compose up -d
-docker exec -it nextturn-valkey valkey-cli -a valkey_dev_secret ping
+docker exec -it nextturn-valkey valkey-cli ping
 
 # 3. Caddy Reverse Proxy
 cd ../caddy

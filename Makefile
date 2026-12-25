@@ -181,7 +181,7 @@ logs-keycloak:
 up-valkey: network
 	@echo "Starting Valkey cache..."
 	$(COMPOSE) -f $(COMPOSE_VALKEY) up -d
-	@echo "Valkey running on port 6379."
+	@echo "Valkey running on internal network nextturn-network (nextturn-valkey:6379)."
 
 .PHONY: down-valkey
 down-valkey:
@@ -197,7 +197,7 @@ logs-valkey:
 
 .PHONY: cli-valkey
 cli-valkey:
-	$(CONTAINER_ENGINE) exec -it nextturn-valkey valkey-cli
+	$(CONTAINER_ENGINE) exec -it nextturn-valkey sh -c 'export REDISCLI_AUTH="$${REDISCLI_AUTH:-$$VALKEY_PASSWORD}"; [ -n "$$REDISCLI_AUTH" ] || { echo "Error: VALKEY_PASSWORD/REDISCLI_AUTH is not set in container" >&2; exit 1; }; exec valkey-cli'
 
 # ------------------------------------------------------------------------------
 # 🌐 Caddy Reverse Proxy & Ingress Gateway

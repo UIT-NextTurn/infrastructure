@@ -5,30 +5,26 @@ services:
     container_name: nextturn-valkey
     image: valkey/valkey:${VALKEY_IMAGE_TAG:-8.0-alpine}
     restart: unless-stopped
-    # Khởi chạy trực tiếp: Bật AOF để bảo vệ Queue, cấu hình mật khẩu nếu có
-    command: >-
-      sh -c 'if [ -n "$$VALKEY_PASSWORD" ]; then
-        exec valkey-server --appendonly yes --requirepass "$$VALKEY_PASSWORD"
-      else
-        exec valkey-server --appendonly yes
-      fi'
+    # Khởi chạy trực tiếp: Bật AOF để bảo vệ Queue và bắt buộc xác thực mật khẩu
+    command:
+      - valkey-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${VALKEY_PASSWORD:?VALKEY_PASSWORD must be set}
     env_file:
       - .env
+    environment:
+      REDISCLI_AUTH: ${VALKEY_PASSWORD:?VALKEY_PASSWORD must be set}
     volumes:
       # Persistent cache & AOF/RDB queue storage
       - valkey_data:/data:Z
-    # Chỉ mở ra localhost của máy host nếu cần debug; bỏ qua nếu chỉ chạy trong container network
-    ports:
-      - "${VALKEY_PORT:-6379}:6379"
+    # Mặc định chỉ giao tiếp nội bộ qua nextturn-network (nextturn-valkey:6379).
+    # Để debug từ máy host, dùng docker-compose.override.yml (bind 127.0.0.1).
     networks:
       - nextturn-network
     healthcheck:
-      test: >-
-        sh -c 'if [ -n "$$VALKEY_PASSWORD" ]; then
-          valkey-cli --no-auth-warning -a "$$VALKEY_PASSWORD" ping | grep -q PONG
-        else
-          valkey-cli ping | grep -q PONG
-        fi'
+      test: ["CMD-SHELL", "test -n \"$$REDISCLI_AUTH\" && valkey-cli ping | grep -q PONG"]
       interval: 10s
       timeout: 3s
       retries: 3

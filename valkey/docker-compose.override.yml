@@ -1,0 +1,10 @@
+# ==============================================================================
+# NextTurn Valkey - Local Development Override (Loopback Only)
+# Chỉ mở cổng 6379 trên giao diện loopback (127.0.0.1) cho môi trường phát triển
+# Usage: docker compose -f valkey/docker-compose.yml -f valkey/docker-compose.override.yml up -d
+# ==============================================================================
+
+services:
+  valkey:
+    ports:
+      - "127.0.0.1:${VALKEY_PORT:-6379}:6379"
